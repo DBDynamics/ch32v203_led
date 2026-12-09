@@ -1,0 +1,12 @@
+# 编译产物
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+
+# 编辑器
+.vscode/
+*.swp
