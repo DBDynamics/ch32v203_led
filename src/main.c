@@ -8,7 +8,7 @@
  *   串口   USART1 remap，PB6=TX / PB7=RX，115200
  *   CAN    PA11=RX / PA12=TX，1 Mbps，主站，发 0x580+节点
  *   按键   DI1 = PB1（板载下拉，按下为高）
- *   灯     PB9（低电平亮）+ DO1..DO4 灯效
+ *   灯     PB9（低电平亮）+ DO1..DO4 四路数字输出
  *   ADC    PA0 = 电池电压
  *
  * 节拍：主循环 1ms 轮询 CAN，10ms 跑 100Hz 状态机（与原工程一致）。
@@ -16,12 +16,7 @@
 
 #include "board.h"
 #include "board_pins.h"
-#include "pwm.h"
-#include "fx.h"
 #include "control.h"
-
-/* 灯效与机器控制同时跑。不想要就把这里改成 0（省 23% CPU） */
-#define APP_LIGHT_SHOW 0
 
 /* CAN 错误码（LEC）的文字含义，见 ch32v20x.h CAN_ERRSR_LEC */
 static uint32_t g_bus_bps;          /* autobaud 扫到的波特率，0 = 没扫到 */
@@ -74,21 +69,6 @@ int main(void)
         }
     }
 
-#if APP_LIGHT_SHOW
-    {
-        static const uint8_t probe[4] = { 40, 40, 40, 40 };
-        uint32_t n0;
-
-        pwm_init();
-        pwm_set4(probe);
-        n0 = pwm_irq_count();
-        board_delay_ms(100);
-        board_printf("PWM    : %lu irq/s (expect ~31250)\r\n",
-                     (unsigned long)((pwm_irq_count() - n0) * 10u));
-        fx_init();
-    }
-#endif
-
     control_init();
     board_printf("SM     : start, 上电 1s 后开始回零\r\n");
     board_printf("--- running ---\r\n");
@@ -101,9 +81,6 @@ int main(void)
 
         if ((tick_ms % 10u) == 0u) {
             control_tick_10ms();            /* 100Hz 状态机 */
-#if APP_LIGHT_SHOW
-            fx_tick();                      /* 灯效，10ms 一帧 */
-#endif
         }
 
         if ((tick_ms % 1000u) == 0u) {

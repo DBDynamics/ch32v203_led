@@ -9,7 +9,7 @@
 #   apt install gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
 # -----------------------------------------------------------------------------
 
-# 两个独立固件，用 APP 选择：
+# 用 APP 选择要编的固件：
 #   make            -> ch32v203_led.bin  转轮控制（CAN 主站 + 状态机）
 #   make APP=simple -> ch32v203_io.bin   极简 IO 联动（DI1 反相到 DO1）
 APP ?= control
@@ -33,7 +33,7 @@ APP_SRCS :=
 else
 TARGET   := ch32v203_led
 MAIN_SRC := src/main.c
-APP_SRCS := src/pwm.c src/fx.c src/fx_tables.c src/control.c
+APP_SRCS := src/control.c
 endif
 
 BUILD_DIR := build
@@ -106,19 +106,3 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 -include $(DEPS)
-
-# -----------------------------------------------------------------------------
-# PC 端灯效预览：把 src/fx.c 原样编译到主机上跑一遍，把四路亮度画成 PNG。
-# 因为跑的是同一份代码，图里看到的就是板子上会发生的。
-#   make preview -> build/show.png
-# 需要主机 gcc（apt install gcc）和 node。
-# -----------------------------------------------------------------------------
-HOSTCC  ?= gcc
-NODE    ?= node
-
-.PHONY: preview
-preview: $(BUILD_DIR)
-	$(HOSTCC) -O2 -Wall -Wextra -Isrc/inc -o $(BUILD_DIR)/preview \
-	    tools/preview.c src/fx.c src/fx_tables.c
-	$(BUILD_DIR)/preview 22000 > $(BUILD_DIR)/frames.bin
-	$(NODE) tools/preview.mjs $(BUILD_DIR)/frames.bin $(BUILD_DIR)/show.png 0 22000 4

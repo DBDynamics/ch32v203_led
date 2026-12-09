@@ -14,7 +14,7 @@
  *
  * 刻意没有移植的部分（都是与原控制逻辑无关的外围）：
  *   lib 层的 iap.c（在线升级）、des.c（加密）、cloop.c（电流环）、
- *   pwm.c（本板不发 PWM，电机由总线上的步进驱动器驱动）、serial.c。
+ *   serial.c（本板不发 PWM，电机由总线上的步进驱动器驱动）。
  */
 
 #include "control.h"

@@ -21,7 +21,7 @@ MCU    CH32V203C6T6   RV32IMAC，32K Flash / 10K SRAM，LQFP48
 CAN    CAN1    PA11 = RX / PA12 = TX，1 Mbps
 输入   DI1..DI4 = PB1 / PB2 / PB10 / PB11（板载下拉，高有效）
 输出   DO1..DO4 = PA5 / PA6 / PA7 / PB0
-按键   KEY1..KEY4 = PB12..PB15（内部上拉，按下为低）
+按键   遥控器 KEY1..KEY4 = PB12..PB15（空闲低、按下高，固件自动识别）
 电池   PA0 = ADC_IN0，100K/10K 分压，Vbat = Vadc × 11
 ```
 
@@ -89,12 +89,6 @@ make APP=simple          # 或 control / rs485 / uart2 / do3
 三道超时保护，任何一道失败都自动退回 HSI 8 MHz 继续跑，**绝不死等**：
 HSE 起振超时、PLL 锁定超时、切换后回读 `SWS` 确认。
 
-## 灯效（`src/fx.c` + `src/pwm.c`，当前未编入）
-
-四路 8 位软件 PWM（TIM2 @ 122 Hz 刷新）+ gamma 校正 + 余晖滤波，
-跑一段约 3 分半、八个场景的灯光演出。预览图在 [docs/preview/](docs/preview/)，
-`make preview` 可以在 PC 上把 `fx.c` 渲染成亮度时间图，不用烧板子。
-
 ## 踩过的坑
 
 1. **`mstatus` 少了 bit7 → 全局中断永久关闭**
@@ -141,13 +135,9 @@ HSE 起振超时、PLL 锁定超时、切换后回读 `SWS` 确认。
 │   ├── rs485_test.c      485 总线扫描
 │   ├── uart2_test.c      串口自测
 │   ├── do3_test.c        DO3 单次测试
-│   ├── fx.c / fx_tables.c 灯光引擎与查表
-│   ├── pwm.c             TIM2 + 4 路软件 PWM
 │   ├── startup_ch32v203.S 复位向量 + 向量表
 │   └── inc/              头文件
 ├── sdk/                  WCH SPL 驱动源码
 ├── ld/ch32v203c6.ld      32K Flash / 10K RAM
-├── hardware/PINMAP.md    引脚表与复用冲突
-├── tools/                PC 端工具（灯效查表生成、预览渲染）
-└── docs/preview/         灯效预览图
+└── hardware/PINMAP.md    引脚表与复用冲突
 ```
